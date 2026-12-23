@@ -7,6 +7,10 @@
 
 ## Скопійовано
 
+> 23.12.2026 файл `huet-2004-lexical-database-sanskrit.pdf` прибрано з
+> відкритого сховища: це чужа праця. Її можна прочитати за посиланням
+> нижче. SHA-256: `d3fa6a1d9c0dd7a7a418086f756fba12b045b516f1b653c7fa4fd505aa374be8`.
+
 | Файл | Джерело | Ліцензія | Розмір |
 |---|---|---|---|
 | `huet-2004-lexical-database-sanskrit.pdf` | ACL Anthology, W04-2102 (https://aclanthology.org/W04-2102.pdf) | ACL Anthology — вільний доступ (не вказано explicit CC-ліцензію на самій сторінці) | 140 КБ |
