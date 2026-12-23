@@ -19,7 +19,7 @@
 - **Твір:** Vaman Shivram Apte, *The Practical Sanskrit-English Dictionary*, 1890.
 - **Цифрове джерело:** Sanskrit-Lexicon, репозиторій [AP90](https://github.com/sanskrit-lexicon/AP90).
 - **Ліцензія, зазначена в upstream-репозиторії:** GNU General Public License, version 3 (GPL-3.0).
-- **Текст ліцензії upstream:** [AP90/LICENSE](https://github.com/sanskrit-lexicon/AP90/blob/master/LICENSE).
+- **Текст ліцензії upstream:** [AP90/LICENSE](https://github.com/sanskrit-lexicon/AP90/blob/main/LICENSE).
 
 ## Межі цього повідомлення
 
