@@ -51,6 +51,8 @@
 
 **Authorship.** The authored work in this repository is solely the work of AHAPXICT. The author does not permit belittling this contribution to science and technology, or attributing the work to a machine or to another person.
 
+Виправлення історичної помилкової атрибуції та правило проти машинних авторів і співавторів: [AUTHORSHIP-CORRECTION.md](AUTHORSHIP-CORRECTION.md).
+
 Оригінальна авторська робота цього репозиторію, на яку автор має права, — під **ВОЛЬНОСТЯМИ** ([LICENSE](LICENSE)). Чужий код, upstream, форки, vendor, submodule, SDK, залежності, зовнішні дані, корпуси, моделі та медіа лишаються під власними ліцензіями, attribution і NOTICE; кореневий LICENSE не перелицензовує автоматично весь вміст.
 
 Переваги ВОЛЬНОСТЕЙ — свобода користування, вивчення, зміни й творення нового; взаємність волі; рівність автора й користувача; недопущення панування; більше можливостей і менше залежності; проста людська форма. Усе сказано в самому LICENSE.
