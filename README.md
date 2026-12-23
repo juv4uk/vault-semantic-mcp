@@ -40,4 +40,4 @@
 
 Embedding models, vector databases, imported corpora and external data pipelines retain each provider's licensing and terms; embedding a file does not confer rights to republish it.
 
-Повна політика для агентів: [ВОЛЬНОСТІ та авторство](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOSTI-AND-AUTHORSHIP.md).
+Повна політика для агентів: [ВОЛЬНОСТІ та авторство](https://github.com/juv4uk/pravda/blob/master/docs/LICENSING-POLICY.md).
