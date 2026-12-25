@@ -11,8 +11,10 @@ would change unless you pass --apply.
 Usage:
   python3 apply_vault_tags.py            # dry run: report only
   python3 apply_vault_tags.py --apply    # actually write frontmatter
+  python3 apply_vault_tags.py --apply --allow-protected   # explicit owner permission for protected paths
 """
 import json, os, sys
+from policy_enforcement import POLICY_NAME, PolicyBlocked, check_write
 import yaml
 
 VAULT = "/mnt/c/Users/user/Downloads/chatGPT-2023-2026/Obsidian"
@@ -62,11 +64,20 @@ def plan():
 
 def main():
     apply = "--apply" in sys.argv[1:]
+    allow_protected = "--allow-protected" in sys.argv[1:]
     changed_files = 0
     total_tags = 0
+    blocked_files = 0
 
     for file_path, existing_tags, new_unique_tags, fm_dict, body, has_frontmatter in plan():
         rel = os.path.relpath(file_path, VAULT)
+        if apply:
+            try:
+                check_write(rel, allow_protected=allow_protected)
+            except PolicyBlocked as blocked:
+                print(f"  BLOCKED {rel}: {blocked}")
+                blocked_files += 1
+                continue
         print(f"  {rel}: +{new_unique_tags}")
         changed_files += 1
         total_tags += len(new_unique_tags)
@@ -87,6 +98,8 @@ def main():
 
     if apply:
         print(f"\nDone! Updated {changed_files} files, injected {total_tags} new tags.")
+        if blocked_files:
+            print(f"BLOCKED by policy {POLICY_NAME}: {blocked_files} files (see --allow-protected)")
     else:
         print(f"\nDRY RUN: {changed_files} files would change, {total_tags} tags would be injected.")
         print("Re-run with --apply to actually write.")
