@@ -14,7 +14,7 @@ Usage:
   python3 apply_vault_tags.py --apply --allow-protected   # explicit owner permission for protected paths
 """
 import json, os, sys
-from policy_enforcement import POLICY_NAME, PolicyBlocked, check_write
+from policy_enforcement import POLICY_NAME, PolicyBlocked, check_write, resolve_vault_path, vault_relative_path
 import yaml
 
 VAULT = "/mnt/c/Users/user/Downloads/chatGPT-2023-2026/Obsidian"
@@ -32,7 +32,11 @@ def plan():
         if not tags:
             continue
 
-        file_path = os.path.join(VAULT, data["vault_file"])
+        try:
+            file_path, _rel = resolve_vault_path(VAULT, data["vault_file"])
+        except PolicyBlocked as blocked:
+            print(f"  BLOCKED {data['vault_file']}: {blocked}")
+            continue
         if not os.path.exists(file_path):
             print(f"Warning: could not find {file_path}")
             continue
@@ -70,7 +74,15 @@ def main():
     blocked_files = 0
 
     for file_path, existing_tags, new_unique_tags, fm_dict, body, has_frontmatter in plan():
-        rel = os.path.relpath(file_path, VAULT)
+        # Канонічна ціль: realpath знімає symlink і «..», commonpath відсікає все поза VAULT.
+        # Залишковий TOCTOU: між цією перевіркою і open(..., "w") нижче symlink може
+        # змінитися; кросплатформно закрити це в межах цієї зміни не можна — гарантія не абсолютна.
+        try:
+            rel = vault_relative_path(file_path, VAULT)
+        except PolicyBlocked as blocked:
+            print(f"  BLOCKED {file_path}: {blocked}")
+            blocked_files += 1
+            continue
         if apply:
             try:
                 check_write(rel, allow_protected=allow_protected)

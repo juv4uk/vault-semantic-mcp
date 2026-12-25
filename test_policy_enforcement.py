@@ -2,12 +2,15 @@
 """Проби політики shunya-bhumi-access-v0: захищені шляхи й відмова в записі."""
 import contextlib
 import io
+import json
 import os
 import sys
 import tempfile
 import unittest
 
-from policy_enforcement import PolicyBlocked, check_write, is_protected, load_policy
+from policy_enforcement import PolicyBlocked, check_write, is_protected, load_policy, resolve_vault_path
+import apply_vault_tags
+import apply_vault_tags_v2
 
 
 class ProtectedPathTests(unittest.TestCase):
@@ -79,6 +82,154 @@ class ScriptGuardTests(unittest.TestCase):
             self.assertIn("BLOCKED", out.getvalue())
             with open(protected, encoding="utf-8") as handle:
                 self.assertEqual(handle.read(), original)
+
+
+class WrapperEscapeTests(unittest.TestCase):
+    """Обидві обгортки не мають записати нічого поза канонічним коренем VAULT
+    і нічого в захищений шлях. Усі проби — лише в TemporaryDirectory."""
+
+    @staticmethod
+    def _read(path):
+        with open(path, encoding="utf-8") as fh:
+            return fh.read()
+
+    def _run_wrapper(self, module, vault_file, tmp):
+        vault = os.path.join(tmp, "vault")
+        sugg = os.path.join(tmp, "suggestions.jsonl")
+        if module is apply_vault_tags:
+            record = {"vault_file": vault_file, "suggested_tags": [{"concept": "atman"}]}
+        else:
+            record = {"vault_file": vault_file, "tags": [{"concept": "atman", "tier": "core"}]}
+        with open(sugg, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(record) + "\n")
+        old = module.VAULT, module.SUGGESTIONS_FILE, sys.argv
+        module.VAULT, module.SUGGESTIONS_FILE = vault, sugg
+        sys.argv = [os.path.basename(module.__file__), "--apply"]
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                module.main()
+        finally:
+            module.VAULT, module.SUGGESTIONS_FILE, sys.argv = old
+        return out.getvalue()
+
+    def _fixture(self, tmp):
+        vault = os.path.join(tmp, "vault")
+        outside = os.path.join(tmp, "outside")
+        os.makedirs(os.path.join(vault, "00-genesis"))
+        os.makedirs(os.path.join(vault, "20-notes"))
+        os.makedirs(outside)
+        files = {
+            "protected": os.path.join(vault, "00-genesis", "x.md"),
+            "outside": os.path.join(outside, "target.md"),
+            "ordinary": os.path.join(vault, "20-notes", "note.md"),
+        }
+        for path in files.values():
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("---\ntags: []\n---\nтіло\n")
+        return vault, outside, files
+
+    def test_parent_traversal_blocked(self):
+        for module in (apply_vault_tags, apply_vault_tags_v2):
+            with tempfile.TemporaryDirectory() as tmp:
+                _vault, _outside, files = self._fixture(tmp)
+                out = self._run_wrapper(module, "../outside/target.md", tmp)
+                self.assertIn("BLOCKED", out)
+                self.assertEqual(self._read(files["outside"]), "---\ntags: []\n---\nтіло\n")
+
+    def test_absolute_path_blocked(self):
+        for module in (apply_vault_tags, apply_vault_tags_v2):
+            with tempfile.TemporaryDirectory() as tmp:
+                _vault, _outside, files = self._fixture(tmp)
+                out = self._run_wrapper(module, files["outside"], tmp)
+                self.assertIn("BLOCKED", out)
+                self.assertEqual(self._read(files["outside"]), "---\ntags: []\n---\nтіло\n")
+
+    def test_drive_and_unc_paths_blocked(self):
+        for module in (apply_vault_tags, apply_vault_tags_v2):
+            for bad in ("C:\\Windows\\x.md", "C:/Windows/x.md", "\\\\server\\share\\x.md", "//server/share/x.md"):
+                with tempfile.TemporaryDirectory() as tmp:
+                    _vault, _outside, _files = self._fixture(tmp)
+                    out = self._run_wrapper(module, bad, tmp)
+                    self.assertIn("BLOCKED", out, bad)
+
+    def test_symlink_outside_blocked(self):
+        for module in (apply_vault_tags, apply_vault_tags_v2):
+            with tempfile.TemporaryDirectory() as tmp:
+                vault, _outside, files = self._fixture(tmp)
+                os.symlink(files["outside"], os.path.join(vault, "link.md"))
+                out = self._run_wrapper(module, "link.md", tmp)
+                self.assertIn("BLOCKED", out)
+                self.assertEqual(self._read(files["outside"]), "---\ntags: []\n---\nтіло\n")
+
+    def test_symlink_to_protected_blocked(self):
+        for module in (apply_vault_tags, apply_vault_tags_v2):
+            with tempfile.TemporaryDirectory() as tmp:
+                vault, _outside, files = self._fixture(tmp)
+                os.symlink(files["protected"], os.path.join(vault, "alias.md"))
+                out = self._run_wrapper(module, "alias.md", tmp)
+                self.assertIn("BLOCKED", out)
+                self.assertEqual(self._read(files["protected"]), "---\ntags: []\n---\nтіло\n")
+
+    def test_mixed_case_protected_blocked(self):
+        for module in (apply_vault_tags, apply_vault_tags_v2):
+            with tempfile.TemporaryDirectory() as tmp:
+                vault, _outside, _files = self._fixture(tmp)
+                os.makedirs(os.path.join(vault, "00-GENESIS"))
+                upper = os.path.join(vault, "00-GENESIS", "x.md")
+                with open(upper, "w", encoding="utf-8") as fh:
+                    fh.write("---\ntags: []\n---\nтіло\n")
+                out = self._run_wrapper(module, "00-GENESIS/x.md", tmp)
+                self.assertIn("BLOCKED", out)
+                self.assertEqual(self._read(upper), "---\ntags: []\n---\nтіло\n")
+
+    def test_ordinary_note_inside_vault_is_written(self):
+        for module in (apply_vault_tags, apply_vault_tags_v2):
+            with tempfile.TemporaryDirectory() as tmp:
+                _vault, _outside, files = self._fixture(tmp)
+                out = self._run_wrapper(module, "20-notes/note.md", tmp)
+                self.assertNotIn("BLOCKED", out)
+                written = self._read(files["ordinary"])
+                self.assertIn("atman", written)
+
+    def test_allow_protected_never_escapes_vault(self):
+        for module in (apply_vault_tags, apply_vault_tags_v2):
+            with tempfile.TemporaryDirectory() as tmp:
+                _vault, _outside, files = self._fixture(tmp)
+                vault = os.path.join(tmp, "vault")
+                sugg = os.path.join(tmp, "suggestions.jsonl")
+                if module is apply_vault_tags:
+                    record = {"vault_file": "../outside/target.md", "suggested_tags": [{"concept": "atman"}]}
+                else:
+                    record = {"vault_file": "../outside/target.md", "tags": [{"concept": "atman", "tier": "core"}]}
+                with open(sugg, "w", encoding="utf-8") as fh:
+                    fh.write(json.dumps(record) + "\n")
+                old = module.VAULT, module.SUGGESTIONS_FILE, sys.argv
+                module.VAULT, module.SUGGESTIONS_FILE = vault, sugg
+                sys.argv = [os.path.basename(module.__file__), "--apply", "--allow-protected"]
+                out = io.StringIO()
+                try:
+                    with contextlib.redirect_stdout(out):
+                        module.main()
+                finally:
+                    module.VAULT, module.SUGGESTIONS_FILE, sys.argv = old
+                self.assertIn("BLOCKED", out.getvalue())
+                self.assertEqual(self._read(files["outside"]), "---\ntags: []\n---\nтіло\n")
+
+    def test_resolve_vault_path_rejects_escape_and_accepts_inside(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = os.path.join(tmp, "vault")
+            os.makedirs(os.path.join(vault, "20-notes"))
+            os.makedirs(os.path.join(tmp, "outside"))
+            outside = os.path.join(tmp, "outside", "x.md")
+            with open(outside, "w", encoding="utf-8") as fh:
+                fh.write("x")
+            with self.assertRaises(PolicyBlocked):
+                resolve_vault_path(vault, "../outside/x.md")
+            with self.assertRaises(PolicyBlocked):
+                resolve_vault_path(vault, outside)
+            _target, rel = resolve_vault_path(vault, "20-notes/note.md")
+            self.assertEqual(rel, "20-notes/note.md")
 
 
 if __name__ == "__main__":
