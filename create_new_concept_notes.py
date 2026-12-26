@@ -14,12 +14,14 @@ epistemic-status tagging, the semantic-suggest sidecar convention).
 
 DRY RUN BY DEFAULT.
 """
+
+from paths import ROOT
 import os, re, sys
 
 from sanskrit_transliteration import slp1_to_iast
 
 ONTO_DIR = "/mnt/c/Users/user/Downloads/chatGPT-2023-2026/Obsidian/🕉️ Онтологія"
-MW_FILE = "/home/agents/GitHub/vault-semantic-mcp/external-sources/MWS/mwtranscode/mw.txt"
+MW_FILE = str(ROOT / "external-sources/MWS/mwtranscode/mw.txt")
 
 # Reviewed 2026-08-28: top candidates from data/new_concept_candidates.jsonl,
 # residual pronoun/verb/particle noise excluded by hand after inspection.

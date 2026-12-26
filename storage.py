@@ -1,3 +1,5 @@
+
+from paths import ROOT
 import json
 import hashlib
 import numpy as np
@@ -82,5 +84,5 @@ class IndexStorage:
 
 
 if __name__ == "__main__":
-    storage = IndexStorage("/home/agents/GitHub/vault-semantic-mcp/data/index")
+    storage = IndexStorage(str(ROOT / "data/index"))
     print(storage.get_stats())

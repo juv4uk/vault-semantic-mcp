@@ -1,10 +1,12 @@
+
+from paths import SHIVA_SUTRAS
 import json
 import os
 import yaml
 
-SUGGESTIONS_FILE = "/home/agents/GitHub/shiva-sutras/ksetra/corpus_semantic_tags.suggestions.jsonl"
-CORPUS_MD_DIR = "/home/agents/GitHub/shiva-sutras/ksetra/sanskritworld_texts_md/"
-BASE_DIR = "/home/agents/GitHub/shiva-sutras/ksetra/"
+SUGGESTIONS_FILE = str(SHIVA_SUTRAS / "ksetra/corpus_semantic_tags.suggestions.jsonl")
+CORPUS_MD_DIR = str(SHIVA_SUTRAS / "ksetra/sanskritworld_texts_md/")
+BASE_DIR = str(SHIVA_SUTRAS / "ksetra/")
 
 def apply_tags():
     print("Reading semantic suggestions...")

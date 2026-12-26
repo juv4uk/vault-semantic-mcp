@@ -8,12 +8,14 @@ Usage:
 
 Reads ONLY the processed sidecar + embeddings index. Never recomputes.
 """
+
+from paths import ROOT, SHIVA_SUTRAS
 import json, sys, os
 import numpy as np
 
-SIDECAR = "/home/agents/GitHub/shiva-sutras/ksetra/corpus_semantic_tags.suggestions.jsonl"
-INDEX_DIR = "/home/agents/GitHub/vault-semantic-mcp/data/index-uk-sa"
-EMB_FILE = "/home/agents/GitHub/vault-semantic-mcp/data/sanskrit_embeddings.jsonl"
+SIDECAR = str(SHIVA_SUTRAS / "ksetra/corpus_semantic_tags.suggestions.jsonl")
+INDEX_DIR = str(ROOT / "data/index-uk-sa")
+EMB_FILE = str(ROOT / "data/sanskrit_embeddings.jsonl")
 
 def load_sidecar():
     recs = []
@@ -40,9 +42,9 @@ def by_file(recs, needle):
 
 def free_search(query):
     """Embed the query on GPU (one text — negligible load), rank corpus."""
-    sys.path.insert(0, "/home/agents/GitHub/vault-semantic-mcp")
+    sys.path.insert(0, str(ROOT))
     from embeddings import BGEEmbedder
-    emb = BGEEmbedder("/home/agents/GitHub/vault-semantic-mcp/config.json")
+    emb = BGEEmbedder(str(ROOT / "config.json"))
     q = np.asarray(emb.model.encode([query], max_length=256,
                     return_dense=True, return_sparse=False,
                     return_colbert_vecs=False)["dense_vecs"][0], dtype=np.float32)

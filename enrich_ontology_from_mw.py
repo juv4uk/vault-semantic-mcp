@@ -17,14 +17,16 @@ of proposed changes. Pass --apply to actually write. The vault has a
 daily tar.gz backup (vault-backup.timer) but no git safety net, so
 default to caution same as apply_vault_tags.py.
 """
+
+from paths import ROOT
 import json, os, re, sys
 
 from sanskrit_transliteration import iast_to_slp1
 
 VAULT = "/mnt/c/Users/user/Downloads/chatGPT-2023-2026/Obsidian"
 ONTO_DIR = os.path.join(VAULT, "🕉️ Онтологія")
-MW_FILE = "/home/agents/GitHub/vault-semantic-mcp/external-sources/MWS/mwtranscode/mw.txt"
-OUT_REPORT = "/home/agents/GitHub/vault-semantic-mcp/data/mw_enrichment_report.jsonl"
+MW_FILE = str(ROOT / "external-sources/MWS/mwtranscode/mw.txt")
+OUT_REPORT = str(ROOT / "data/mw_enrichment_report.jsonl")
 
 
 def clean_mw_body(text):

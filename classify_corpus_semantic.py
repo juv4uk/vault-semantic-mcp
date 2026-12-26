@@ -6,14 +6,16 @@ Also builds a bidirectional search index:
   uk query → top sanskrit corpus texts
   sa/IAST query → top corpus texts
 """
+
+from paths import ROOT, SHIVA_SUTRAS
 import json, os, re
 import numpy as np
 
 VAULT = "/mnt/c/Users/user/Downloads/chatGPT-2023-2026/Obsidian"
 ONTO_DIR = os.path.join(VAULT, "🕉️ Онтологія")
-COGNATES = "/home/agents/GitHub/shiva-sutras/extensions/cognates-uk-sa.yaml"
-EMB_FILE = "/home/agents/GitHub/vault-semantic-mcp/data/sanskrit_embeddings.jsonl"
-OUT = "/home/agents/GitHub/shiva-sutras/ksetra/corpus_semantic_tags.suggestions.jsonl"
+COGNATES = str(SHIVA_SUTRAS / "extensions/cognates-uk-sa.yaml")
+EMB_FILE = str(ROOT / "data/sanskrit_embeddings.jsonl")
+OUT = str(SHIVA_SUTRAS / "ksetra/corpus_semantic_tags.suggestions.jsonl")
 THRESHOLD = 0.65
 STOPWEIGHT = {"vākya": 0.90}
 
@@ -68,7 +70,7 @@ M /= np.linalg.norm(M, axis=1, keepdims=True) + 1e-9
 print(f"corpus files embedded: {len(files)}", flush=True)
 
 from embeddings import BGEEmbedder
-emb = BGEEmbedder("/home/agents/GitHub/vault-semantic-mcp/config.json")
+emb = BGEEmbedder(str(ROOT / "config.json"))
 
 def enc(texts):
     r = emb.model.encode(texts, batch_size=8, max_length=256,
@@ -107,8 +109,8 @@ index_out = {
     "cognate_uk_terms": cog_uk_terms,
     "corpus_files": files,
 }
-os.makedirs("/home/agents/GitHub/vault-semantic-mcp/data/index-uk-sa", exist_ok=True)
-np.save("/home/agents/GitHub/vault-semantic-mcp/data/index-uk-sa/anchor_matrix.npy", A)
-np.save("/home/agents/GitHub/vault-semantic-mcp/data/index-uk-sa/corpus_matrix.npy", M)
-json.dump(index_out, open("/home/agents/GitHub/vault-semantic-mcp/data/index-uk-sa/meta.json", "w", encoding="utf-8"), ensure_ascii=False)
+os.makedirs(str(ROOT / "data/index-uk-sa"), exist_ok=True)
+np.save(str(ROOT / "data/index-uk-sa/anchor_matrix.npy"), A)
+np.save(str(ROOT / "data/index-uk-sa/corpus_matrix.npy"), M)
+json.dump(index_out, open(str(ROOT / "data/index-uk-sa/meta.json"), "w", encoding="utf-8"), ensure_ascii=False)
 print("search index saved to data/index-uk-sa/")

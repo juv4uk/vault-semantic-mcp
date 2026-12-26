@@ -20,13 +20,15 @@ Output is a suggestions sidecar only -- it does NOT touch any vault
 note. Use apply_vault_tags.py (dry-run by default) to write tags into
 frontmatter.
 """
+
+from paths import ROOT
 import json, os, re
 import numpy as np
 
 VAULT = "/mnt/c/Users/user/Downloads/chatGPT-2023-2026/Obsidian"
 ONTO_DIR = os.path.join(VAULT, "🕉️ Онтологія")
-EMB_FILE = "/home/agents/GitHub/vault-semantic-mcp/data/index-vault-live/vault_embeddings.jsonl"
-OUT = "/home/agents/GitHub/vault-semantic-mcp/data/vault_semantic_tags.suggestions.jsonl"
+EMB_FILE = str(ROOT / "data/index-vault-live/vault_embeddings.jsonl")
+OUT = str(ROOT / "data/vault_semantic_tags.suggestions.jsonl")
 EXCLUDE_PARTS = ("Corpus_IAST", "node_modules", ".git", ".obsidian", ".gemini")
 THRESHOLD = 0.65
 STOPWEIGHT = {"vākya": 0.90}  # same de-weight as the corpus classifier -- harmless if unused here
@@ -99,7 +101,7 @@ if len(files) < total_md:
 
 from embeddings import BGEEmbedder
 
-emb = BGEEmbedder("/home/agents/GitHub/vault-semantic-mcp/config.json")
+emb = BGEEmbedder(str(ROOT / "config.json"))
 
 
 def enc(texts):

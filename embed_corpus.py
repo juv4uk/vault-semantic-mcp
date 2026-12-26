@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Embed full Sanskrit corpus using BGE-M3 on GPU"""
 
+
+from paths import ROOT, SHIVA_SUTRAS
 import json
 import sys
 import hashlib
 from pathlib import Path
 from embeddings import BGEEmbedder
 
-SRC_DIR = "/home/agents/GitHub/shiva-sutras/ksetra/sanskritworld_texts"
-OUTPUT_FILE = "/home/agents/GitHub/vault-semantic-mcp/data/sanskrit_embeddings.jsonl"
+SRC_DIR = str(SHIVA_SUTRAS / "ksetra/sanskritworld_texts")
+OUTPUT_FILE = str(ROOT / "data/sanskrit_embeddings.jsonl")
 
 def collect_files(root):
     files = []

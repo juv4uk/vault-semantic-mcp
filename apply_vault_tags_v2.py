@@ -26,12 +26,14 @@ Usage:
   python3 apply_vault_tags_v2.py            # dry run: report only
   python3 apply_vault_tags_v2.py --apply    # actually write frontmatter
 """
+
+from paths import ROOT
 import json, os, sys
 from policy_enforcement import POLICY_NAME, PolicyBlocked, check_write, resolve_vault_path, vault_relative_path
 import yaml
 
 VAULT = "/mnt/c/Users/user/Downloads/chatGPT-2023-2026/Obsidian"
-SUGGESTIONS_FILE = "/home/agents/GitHub/vault-semantic-mcp/data/vault_semantic_tags_v2.suggestions.jsonl"
+SUGGESTIONS_FILE = str(ROOT / "data/vault_semantic_tags_v2.suggestions.jsonl")
 TAG_SOURCE = "semantic-auto-v2 (unreviewed)"
 
 

@@ -17,15 +17,17 @@ is a bigger, more consequential step than enriching an existing one
 the same "propose first, apply on confirmation" pattern as the rest of
 this repo.
 """
+
+from paths import ROOT, SHIVA_SUTRAS
 import json, os, re, sys
 from collections import Counter
 
 from sanskrit_transliteration import deva_to_slp1, iast_to_slp1
 
-CORPUS_DIR = "/home/agents/GitHub/shiva-sutras/ksetra/sanskritworld_texts"
+CORPUS_DIR = str(SHIVA_SUTRAS / "ksetra/sanskritworld_texts")
 ONTO_DIR = "/mnt/c/Users/user/Downloads/chatGPT-2023-2026/Obsidian/🕉️ Онтологія"
-MW_FILE = "/home/agents/GitHub/vault-semantic-mcp/external-sources/MWS/mwtranscode/mw.txt"
-OUT = "/home/agents/GitHub/vault-semantic-mcp/data/new_concept_candidates.jsonl"
+MW_FILE = str(ROOT / "external-sources/MWS/mwtranscode/mw.txt")
+OUT = str(ROOT / "data/new_concept_candidates.jsonl")
 
 CONTENT_POS = {"m.", "f.", "n.", "mfn.", "mf.", "mn.", "fn."}  # nouns/adjectives only
 

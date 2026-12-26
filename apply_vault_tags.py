@@ -13,12 +13,14 @@ Usage:
   python3 apply_vault_tags.py --apply    # actually write frontmatter
   python3 apply_vault_tags.py --apply --allow-protected   # explicit owner permission for protected paths
 """
+
+from paths import ROOT
 import json, os, sys
 from policy_enforcement import POLICY_NAME, PolicyBlocked, check_write, resolve_vault_path, vault_relative_path
 import yaml
 
 VAULT = "/mnt/c/Users/user/Downloads/chatGPT-2023-2026/Obsidian"
-SUGGESTIONS_FILE = "/home/agents/GitHub/vault-semantic-mcp/data/vault_semantic_tags.suggestions.jsonl"
+SUGGESTIONS_FILE = str(ROOT / "data/vault_semantic_tags.suggestions.jsonl")
 
 
 def plan():

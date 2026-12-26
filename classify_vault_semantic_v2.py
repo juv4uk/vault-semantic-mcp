@@ -25,13 +25,15 @@ Use apply_vault_tags.py --apply to write into frontmatter (dry-run by
 default, matches this repo's existing safety pattern -- the vault has
 no git safety net).
 """
+
+from paths import ROOT
 import json, os, re
 import numpy as np
 
 VAULT = "/mnt/c/Users/user/Downloads/chatGPT-2023-2026/Obsidian"
 ONTO_DIR = os.path.join(VAULT, "🕉️ Онтологія")
-EMB_FILE = "/home/agents/GitHub/vault-semantic-mcp/data/index-vault-live/vault_embeddings.jsonl"
-OUT = "/home/agents/GitHub/vault-semantic-mcp/data/vault_semantic_tags_v2.suggestions.jsonl"
+EMB_FILE = str(ROOT / "data/index-vault-live/vault_embeddings.jsonl")
+OUT = str(ROOT / "data/vault_semantic_tags_v2.suggestions.jsonl")
 EXCLUDE_PARTS = ("Corpus_IAST", "node_modules", ".git", ".obsidian", ".gemini",
                   "🕉️ Онтологія", "Templates")
 
@@ -124,7 +126,7 @@ if len(files) < total_md:
 
 from embeddings import BGEEmbedder
 
-emb = BGEEmbedder("/home/agents/GitHub/vault-semantic-mcp/config.json")
+emb = BGEEmbedder(str(ROOT / "config.json"))
 
 
 def enc(texts):

@@ -27,3 +27,6 @@ jobs:
 
       - name: Проби транслітерації
         run: python3 test_sanskrit_transliteration.py
+
+      - name: Проби шляхів — немає сталих шляхів машини
+        run: python3 test_paths.py

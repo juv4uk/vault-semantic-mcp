@@ -8,13 +8,15 @@ Compare three anchor sets over the same corpus vectors:
   v2 = frontmatter only           (title + देवनागरी + iast + category + aliases)
   v3 = frontmatter + body         (bilingual hybrid)
 """
+
+from paths import ROOT, SHIVA_SUTRAS
 import json, os, re, sys
 import numpy as np
 
 VAULT = "/mnt/c/Users/user/Downloads/chatGPT-2023-2026/Obsidian"
 ONTO_DIR = os.path.join(VAULT, "🕉️ Онтологія")
-EMB_FILE = "/home/agents/GitHub/vault-semantic-mcp/data/sanskrit_embeddings.jsonl"
-OUT = "/home/agents/GitHub/shiva-sutras/ksetra/corpus_semantic_tags.experiment.jsonl"
+EMB_FILE = str(ROOT / "data/sanskrit_embeddings.jsonl")
+OUT = str(SHIVA_SUTRAS / "ksetra/corpus_semantic_tags.experiment.jsonl")
 TOP_K = 3
 THRESHOLD = 0.55
 STOPWEIGHT = {"vākya": 0.90}
@@ -67,7 +69,7 @@ print(f"corpus files: {len(files)}", flush=True)
 
 # ---- embed the three anchor sets ----
 from embeddings import BGEEmbedder
-emb = BGEEmbedder("/home/agents/GitHub/vault-semantic-mcp/config.json")
+emb = BGEEmbedder(str(ROOT / "config.json"))
 
 def embed_texts(texts):
     res = emb.model.encode(texts, batch_size=8, max_length=256,

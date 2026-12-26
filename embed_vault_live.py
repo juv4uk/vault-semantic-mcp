@@ -21,11 +21,13 @@ explosions (single-chunk notes matching 100-200+ concepts). Stays
 excluded; the classifier's anchors already come directly from this
 folder, it should never also be treated as ordinary vault content to
 tag."""
+
+from paths import ROOT
 import json, os, sys, hashlib
 import numpy as np
 
 VAULT = "/mnt/c/Users/user/Downloads/chatGPT-2023-2026/Obsidian"
-OUT_DIR = "/home/agents/GitHub/vault-semantic-mcp/data/index-vault-live"
+OUT_DIR = str(ROOT / "data/index-vault-live")
 EXCLUDE_PARTS = ("node_modules", ".git", ".obsidian", ".gemini",
                   "🕉️ Онтологія", "Templates")
 
@@ -59,9 +61,9 @@ def chunk(text, max_len=900, overlap=100):
         start = end - overlap
     return out or ['']
 
-sys.path.insert(0, "/home/agents/GitHub/vault-semantic-mcp")
+sys.path.insert(0, str(ROOT))
 from embeddings import BGEEmbedder
-emb = BGEEmbedder("/home/agents/GitHub/vault-semantic-mcp/config.json")
+emb = BGEEmbedder(str(ROOT / "config.json"))
 
 os.makedirs(OUT_DIR, exist_ok=True)
 out_path = os.path.join(OUT_DIR, "vault_embeddings.jsonl")

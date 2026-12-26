@@ -8,13 +8,15 @@ not a reuse of enrich_ontology_from_mw.py's.
 
 DRY RUN BY DEFAULT, same safety pattern as the rest of this repo.
 """
+
+from paths import ROOT
 import json, os, re, sys
 
 VAULT = "/mnt/c/Users/user/Downloads/chatGPT-2023-2026/Obsidian"
 ONTO_DIR = os.path.join(VAULT, "🕉️ Онтологія")
-AP90_FILE = "/home/agents/GitHub/vault-semantic-mcp/external-sources/AP90/issues/markup_fix/ap90_fixed.txt"
-MW_REPORT = "/home/agents/GitHub/vault-semantic-mcp/data/mw_enrichment_report.jsonl"
-OUT_REPORT = "/home/agents/GitHub/vault-semantic-mcp/data/ap90_enrichment_report.jsonl"
+AP90_FILE = str(ROOT / "external-sources/AP90/issues/markup_fix/ap90_fixed.txt")
+MW_REPORT = str(ROOT / "data/mw_enrichment_report.jsonl")
+OUT_REPORT = str(ROOT / "data/ap90_enrichment_report.jsonl")
 
 IAST_TO_SLP1 = [
     ("kh", "K"), ("gh", "G"), ("ch", "C"), ("jh", "J"),
