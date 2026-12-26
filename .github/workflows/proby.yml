@@ -33,3 +33,30 @@ jobs:
 
       - name: Проби виводу UTF-8 — не падає на cp1251
         run: python3 test_console_utf8.py
+
+  proby-windows:
+    name: Проби на Windows
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # apply_vault_tags.py читає policy через PyYAML.
+      - name: Поставити PyYAML
+        run: python -m pip install --quiet pyyaml
+
+      - name: Проби політики
+        run: python test_policy_enforcement.py
+
+      - name: Проби транслітерації
+        run: python test_sanskrit_transliteration.py
+
+      - name: Проби шляхів — немає сталих шляхів машини
+        run: python test_paths.py
+
+      - name: Проби виводу UTF-8 — не падає на cp1251
+        run: python test_console_utf8.py
