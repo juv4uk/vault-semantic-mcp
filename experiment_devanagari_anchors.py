@@ -10,8 +10,11 @@ Compare three anchor sets over the same corpus vectors:
 """
 
 from paths import ROOT, SHIVA_SUTRAS
+from console import utf8_console
 import json, os, re, sys
 import numpy as np
+
+utf8_console()
 
 VAULT = "/mnt/c/Users/user/Downloads/chatGPT-2023-2026/Obsidian"
 ONTO_DIR = os.path.join(VAULT, "🕉️ Онтологія")

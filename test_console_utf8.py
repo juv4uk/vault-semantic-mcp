@@ -45,5 +45,27 @@ class LookupConceptConsoleTests(unittest.TestCase):
         self.assertIn("→", proc.stdout.decode("utf-8", "replace"))
 
 
+class ConsoleHelperTests(unittest.TestCase):
+    def test_utf8_console_switches_a_cp1251_stream_to_utf8(self):
+        import io
+        import console as console_module
+
+        original_out, original_err = sys.stdout, sys.stderr
+        stream = io.TextIOWrapper(io.BytesIO(), encoding="cp1251", errors="strict")
+        try:
+            sys.stdout = stream
+            console_module.utf8_console()
+            self.assertEqual(sys.stdout.encoding.lower(), "utf-8")
+            print("→ «так»")  # не падає на стрілці й лапках
+        finally:
+            sys.stdout = original_out
+            sys.stderr = original_err
+
+    def test_experiment_script_enables_utf8_before_its_first_print(self):
+        text = (HERE / "experiment_devanagari_anchors.py").read_text(encoding="utf-8")
+        self.assertIn("utf8_console()", text)
+        self.assertLess(text.index("utf8_console()"), text.index("print("))
+
+
 if __name__ == "__main__":
     unittest.main()

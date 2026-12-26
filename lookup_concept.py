@@ -10,18 +10,8 @@ Reads ONLY the processed sidecar + embeddings index. Never recomputes.
 """
 
 from paths import ROOT, SHIVA_SUTRAS
+from console import utf8_console
 import json, sys, os
-
-def utf8_console():
-    """Windows: перенаправлений stdout кодується в cp1251, і «→»/«…» його валять.
-
-    Перемикаємо вивід на UTF-8, щоб скрипт не падав на власному повідомленні.
-    """
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding="utf-8", errors="replace")
-        except (AttributeError, ValueError, OSError):
-            pass
 
 SIDECAR = str(SHIVA_SUTRAS / "ksetra/corpus_semantic_tags.suggestions.jsonl")
 INDEX_DIR = str(ROOT / "data/index-uk-sa")
