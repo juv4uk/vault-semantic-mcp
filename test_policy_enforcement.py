@@ -47,6 +47,26 @@ class CheckWriteTests(unittest.TestCase):
     def test_allows_ordinary(self):
         check_write("20-notes/нотатка.md")
 
+    def test_direct_foreign_path_blocked(self):
+        """Прямий виклик check_write не приймає абсолютний, drive і UNC шлях."""
+        for path in (
+            "/etc/passwd",
+            " /etc/passwd",
+            "C:\\Windows\\system32\\x",
+            "\\\\server\\share\\x",
+        ):
+            with self.subTest(path=path):
+                with self.assertRaises(PolicyBlocked):
+                    check_write(path)
+
+    def test_direct_foreign_path_blocked_even_with_owner_permission(self):
+        with self.assertRaises(PolicyBlocked):
+            check_write("/etc/passwd", allow_protected=True)
+
+    def test_direct_parent_traversal_blocked(self):
+        with self.assertRaises(PolicyBlocked):
+            check_write("../outside.md")
+
 
 class PolicyShapeTests(unittest.TestCase):
     def test_policy_file(self):

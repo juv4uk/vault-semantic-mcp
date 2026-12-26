@@ -111,6 +111,16 @@ def resolve_vault_path(vault_root: str, vault_file: str) -> tuple[str, str]:
 def check_write(rel_path: str, *, allow_protected: bool = False, policy: dict | None = None) -> None:
     """Відмовити (PolicyBlocked) у записі в захищений шлях без явного дозволу."""
     policy = policy or load_policy()
+    # Абсолютний, drive або UNC шлях — не шлях відносно сховища: _normalise
+    # зрізав би косу риску чи літеру диска, і чужий шлях став би схожим на
+    # звичайний відносний. Тому відмовляємо тут, до нормалізації, і навіть
+    # тоді, коли власник дозволив захищені шляхи.
+    raw = str(rel_path).strip()
+    if raw.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", raw):
+        raise PolicyBlocked(
+            f"шлях {raw!r} — абсолютний, drive або UNC, а не шлях відносно сховища; "
+            f"політика {POLICY_NAME}: {policy['failure_mode']}"
+        )
     text = _normalise(rel_path)
     if text == ".." or text.startswith("../"):
         raise PolicyBlocked(

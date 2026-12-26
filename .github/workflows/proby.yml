@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: LicenseRef-VOLNOSTI
+# Проби політики й транслітерації на GitHub: досі їх не запускав жоден workflow.
+name: Проби
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proby:
+    name: Проби політики shunya-bhumi-access-v0 і транслітерації
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      # apply_vault_tags.py читає policy через PyYAML.
+      - name: Поставити PyYAML
+        run: python3 -m pip install --quiet pyyaml
+
+      - name: Проби політики
+        run: python3 test_policy_enforcement.py
+
+      - name: Проби транслітерації
+        run: python3 test_sanskrit_transliteration.py
