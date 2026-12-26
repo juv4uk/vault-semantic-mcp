@@ -30,3 +30,6 @@ jobs:
 
       - name: Проби шляхів — немає сталих шляхів машини
         run: python3 test_paths.py
+
+      - name: Проби виводу UTF-8 — не падає на cp1251
+        run: python3 test_console_utf8.py

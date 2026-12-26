@@ -11,7 +11,17 @@ Reads ONLY the processed sidecar + embeddings index. Never recomputes.
 
 from paths import ROOT, SHIVA_SUTRAS
 import json, sys, os
-import numpy as np
+
+def utf8_console():
+    """Windows: перенаправлений stdout кодується в cp1251, і «→»/«…» його валять.
+
+    Перемикаємо вивід на UTF-8, щоб скрипт не падав на власному повідомленні.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
 
 SIDECAR = str(SHIVA_SUTRAS / "ksetra/corpus_semantic_tags.suggestions.jsonl")
 INDEX_DIR = str(ROOT / "data/index-uk-sa")
@@ -42,6 +52,7 @@ def by_file(recs, needle):
 
 def free_search(query):
     """Embed the query on GPU (one text — negligible load), rank corpus."""
+    import numpy as np
     sys.path.insert(0, str(ROOT))
     from embeddings import BGEEmbedder
     emb = BGEEmbedder(str(ROOT / "config.json"))
@@ -60,6 +71,7 @@ def free_search(query):
     return ranked
 
 def main():
+    utf8_console()
     args = sys.argv[1:]
     if not args:
         print(__doc__); return
