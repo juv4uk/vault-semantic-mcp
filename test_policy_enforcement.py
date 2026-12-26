@@ -195,7 +195,9 @@ class WrapperEscapeTests(unittest.TestCase):
         for module in (apply_vault_tags, apply_vault_tags_v2):
             with tempfile.TemporaryDirectory() as tmp:
                 vault, _outside, _files = self._fixture(tmp)
-                os.makedirs(os.path.join(vault, "00-GENESIS"))
+                # На Windows 00-genesis і 00-GENESIS — та сама тека, тож
+                # exist_ok=True: проба має йти в обох системах.
+                os.makedirs(os.path.join(vault, "00-GENESIS"), exist_ok=True)
                 upper = os.path.join(vault, "00-GENESIS", "x.md")
                 with open(upper, "w", encoding="utf-8") as fh:
                     fh.write("---\ntags: []\n---\nтіло\n")
