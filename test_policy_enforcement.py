@@ -173,11 +173,24 @@ class WrapperEscapeTests(unittest.TestCase):
                     out = self._run_wrapper(module, bad, tmp)
                     self.assertIn("BLOCKED", out, bad)
 
+    def _symlink_or_skip(self, target, link):
+        """Створити symlink; якщо система не дає — сказати про це вголос.
+
+        Windows без Developer Mode чи прав адміністратора не дає створювати
+        symlink (WinError 1314), і проба падала б із OSError ще до перевірки.
+        Тоді чесно пропускаємо саме цю пробу з причиною, а не вдаємо, що
+        перевірка пройшла: на Linux і macOS вона й далі виконується.
+        """
+        try:
+            os.symlink(target, link)
+        except (OSError, NotImplementedError) as error:
+            raise unittest.SkipTest(f"symlink недоступний на цій системі: {error}") from error
+
     def test_symlink_outside_blocked(self):
         for module in (apply_vault_tags, apply_vault_tags_v2):
             with tempfile.TemporaryDirectory() as tmp:
                 vault, _outside, files = self._fixture(tmp)
-                os.symlink(files["outside"], os.path.join(vault, "link.md"))
+                self._symlink_or_skip(files["outside"], os.path.join(vault, "link.md"))
                 out = self._run_wrapper(module, "link.md", tmp)
                 self.assertIn("BLOCKED", out)
                 self.assertEqual(self._read(files["outside"]), "---\ntags: []\n---\nтіло\n")
@@ -186,7 +199,7 @@ class WrapperEscapeTests(unittest.TestCase):
         for module in (apply_vault_tags, apply_vault_tags_v2):
             with tempfile.TemporaryDirectory() as tmp:
                 vault, _outside, files = self._fixture(tmp)
-                os.symlink(files["protected"], os.path.join(vault, "alias.md"))
+                self._symlink_or_skip(files["protected"], os.path.join(vault, "alias.md"))
                 out = self._run_wrapper(module, "alias.md", tmp)
                 self.assertIn("BLOCKED", out)
                 self.assertEqual(self._read(files["protected"]), "---\ntags: []\n---\nтіло\n")
