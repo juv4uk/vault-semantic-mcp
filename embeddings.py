@@ -13,7 +13,7 @@ def _log(msg: str):
 
 class BGEEmbedder:
     def __init__(self, config_path: str = "config.json"):
-        with open(config_path, "r") as f:
+        with open(config_path, "r", encoding="utf-8") as f:
             self.config = json.load(f)
         
         self.model_name = self.config.get("model", "BAAI/bge-m3")

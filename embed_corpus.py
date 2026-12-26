@@ -51,7 +51,7 @@ def main():
     # Resume: find already processed files
     processed = set()
     if Path(OUTPUT_FILE).exists():
-        with open(OUTPUT_FILE) as f:
+        with open(OUTPUT_FILE, encoding="utf-8") as f:
             for line in f:
                 try:
                     d = json.loads(line)
@@ -60,7 +60,7 @@ def main():
                     pass
         print(f"Already processed: {len(processed)} files", file=sys.stderr)
 
-    with open(OUTPUT_FILE, "a") as out:
+    with open(OUTPUT_FILE, "a", encoding="utf-8") as out:
         for i, fpath in enumerate(files):
             rel = fpath.relative_to(SRC_DIR)
             if str(rel) in processed:

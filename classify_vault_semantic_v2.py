@@ -87,7 +87,7 @@ if not os.path.exists(EMB_FILE):
 chunk_vecs = []
 by_file_chunk_idx = {}
 n_lines = 0
-with open(EMB_FILE) as fh:
+with open(EMB_FILE, encoding="utf-8") as fh:
     for line in fh:
         n_lines += 1
         d = json.loads(line)

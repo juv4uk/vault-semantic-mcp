@@ -59,7 +59,7 @@ print(f"cognate uk bridge terms: {len(cog_uk_terms)}", flush=True)
 
 # ---- corpus vectors ----
 acc = {}
-with open(EMB_FILE) as fh:
+with open(EMB_FILE, encoding='utf-8') as fh:
     for line in fh:
         d = json.loads(line)
         sf = d['source_file'].rsplit('.', 1)[0]

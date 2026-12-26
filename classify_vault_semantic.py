@@ -74,7 +74,7 @@ if not os.path.exists(EMB_FILE):
     raise SystemExit(f"Missing {EMB_FILE} -- run embed_vault_live.py first.")
 
 acc = {}
-with open(EMB_FILE) as fh:
+with open(EMB_FILE, encoding="utf-8") as fh:
     for line in fh:
         d = json.loads(line)
         acc.setdefault(d["source_file"], []).append(np.asarray(d["embedding"], dtype=np.float32))

@@ -60,7 +60,7 @@ print(f"anchors: {len(anchors)}", flush=True)
 
 # ---- corpus per-file mean vectors (CPU) ----
 acc = {}
-with open(EMB_FILE) as fh:
+with open(EMB_FILE, encoding='utf-8') as fh:
     for line in fh:
         d = json.loads(line)
         sf = d['source_file'].rsplit('.', 1)[0]
