@@ -25,6 +25,8 @@
 
 ## Що вже зроблено
 
+**Походження словникових витягів у звітах:** вибрані фрагменти Monier-Williams та Apte описані в [NOTICE для зовнішніх даних](data/NOTICE.md); кореневий LICENSE не перелицензовує їх автоматично.
+
 - **Пошук поняттями обома мовами:** українське чи санскритське слово веде до текстів, а текст — до його понять ([lookup_concept.py](lookup_concept.py), [classify_corpus_semantic.py](classify_corpus_semantic.py)).
 - **Позначки за змістом:** текст дістає стільки понять, скільки справді має, або жодного ([NLP-ARCHITECTURE.md](NLP-ARCHITECTURE.md), [задум другої версії](TAGGING-V2-DESIGN-2026-08-28.md)).
 - **Поповнення словника понять** зі словників Monier-Williams та Apte ([з MW](enrich_ontology_from_mw.py), [з AP90](enrich_ontology_from_ap90.py)) і [пошук нових понять](discover_new_concepts.py) у самому корпусі.
